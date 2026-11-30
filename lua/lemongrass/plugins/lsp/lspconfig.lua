@@ -15,59 +15,29 @@ return {
         local keymap = vim.keymap
 
         local on_attach = function(client, bufnr)
-            -- keybind options
-            local opts = { noremap = true, silent = true, buffer = bufnr }
+            -- keybind options helper (merges desc with buffer-local opts)
+            local function map(lhs, rhs, desc)
+                keymap.set("n", lhs, rhs, { noremap = true, silent = true, buffer = bufnr, desc = desc })
+            end
 
             -- set keybinds
-            keymap.set(
-                "n",
+            map(
                 "gf",
                 "<cmd>Lspsaga finder<CR>",
-                { desc = "[Lspsaga] LSP Finder(definition, references, implementation(if there are any)" },
-                opts
+                "[Lspsaga] LSP Finder(definition, references, implementation(if there are any)"
             )
             -- keymap.set("n", "gD", "<Cmd>lua vim.lsp.buf.declaration()<CR>", opts) -- got to declaration (essentially a less good version of Lspsaga goto_definition, can be buggy)
-            keymap.set("n", "gP", "<cmd>Lspsaga peek_definition<CR>", { desc = "[Lspsaga] Peek definition" }, opts) -- see definition and make edits in window
-            keymap.set("n", "gD", "<cmd>Lspsaga goto_definition<CR>", { desc = "[Lspsaga] go to definiton" }, opts)
-            keymap.set(
-                "n",
-                "gi",
-                "<cmd>lua vim.lsp.buf.implementation()<CR>",
-                { desc = "[vim.lsp.buf](LSP) go to implementation" },
-                opts
-            )
-            keymap.set("n", "<leader>ca", "<cmd>Lspsaga code_action<CR>", { desc = "[Lspsaga] code action" }, opts)
-            keymap.set("n", "<leader>rn", "<cmd>Lspsaga rename<CR>", { desc = "[Lspsaga] rename" }, opts)
-            keymap.set(
-                "n",
-                "<leader>D",
-                "<cmd>Lspsaga show_line_diagnostics<CR>",
-                { desc = "[Lspsaga] show diagnostics" },
-                opts
-            )
-            keymap.set(
-                "n",
-                "<leader>dd",
-                "<cmd>Lspsaga show_cursor_diagnostics<CR>",
-                { desc = "[Lspsaga] show diagnostic under cursor" },
-                opts
-            )
-            keymap.set(
-                "n",
-                "[d",
-                "<cmd>Lspsaga diagnostic_jump_prev<CR>",
-                { desc = "[Lspsaga] jump through diagnostics" },
-                opts
-            )
-            keymap.set(
-                "n",
-                "]d",
-                "<cmd>Lspsaga diagnostic_jump_next<CR>",
-                { desc = "[Lspsaga] jump through diagnostics" },
-                opts
-            ) -- jump to next diagnostic in buffer
-            keymap.set("n", "K", "<cmd>Lspsaga hover_doc<CR>", { desc = "[Lspsaga] show hover documentation" }, opts)
-            keymap.set("n", "<leader>o", "<cmd>LSoutlineToggle<CR>", opts) -- see outline on right hand side
+            map("gP", "<cmd>Lspsaga peek_definition<CR>", "[Lspsaga] Peek definition") -- see definition and make edits in window
+            map("gD", "<cmd>Lspsaga goto_definition<CR>", "[Lspsaga] go to definiton")
+            map("gi", "<cmd>lua vim.lsp.buf.implementation()<CR>", "[vim.lsp.buf](LSP) go to implementation")
+            map("<leader>ca", "<cmd>Lspsaga code_action<CR>", "[Lspsaga] code action")
+            map("<leader>rn", "<cmd>Lspsaga rename<CR>", "[Lspsaga] rename")
+            map("<leader>D", "<cmd>Lspsaga show_line_diagnostics<CR>", "[Lspsaga] show diagnostics")
+            map("<leader>dd", "<cmd>Lspsaga show_cursor_diagnostics<CR>", "[Lspsaga] show diagnostic under cursor")
+            map("[d", "<cmd>Lspsaga diagnostic_jump_prev<CR>", "[Lspsaga] jump through diagnostics")
+            map("]d", "<cmd>Lspsaga diagnostic_jump_next<CR>", "[Lspsaga] jump through diagnostics") -- jump to next diagnostic in buffer
+            map("K", "<cmd>Lspsaga hover_doc<CR>", "[Lspsaga] show hover documentation")
+            map("<leader>o", "<cmd>LSoutlineToggle<CR>", "[Lspsaga] toggle outline") -- see outline on right hand side
 
             -- typescript specific keymaps (e.g. rename file and update imports)
             -- if client.name == "tsserver" then
@@ -77,6 +47,17 @@ return {
             --     keymap.set("n", "<leader>ru", ":TypescriptRemoveUnused<CR>") -- remove unused variables (not in youtube nvim video)
             -- end
         end
+
+        -- Ensure buffer-local LSP keymaps (like K -> Lspsaga hover_doc) always override Neovim 0.11+ defaults
+        vim.api.nvim_create_autocmd("LspAttach", {
+            group = vim.api.nvim_create_augroup("lemongrass_lsp_attach", { clear = true }),
+            callback = function(args)
+                local client = vim.lsp.get_client_by_id(args.data.client_id)
+                if client then
+                    on_attach(client, args.buf)
+                end
+            end,
+        })
 
         -- used to enable autocompletion (assign to every lsp server config)
         local capabilities = cmp_nvim_lsp.default_capabilities()

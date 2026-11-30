@@ -50,9 +50,8 @@ return {
                 "clangd",
                 "texlab",
             },
-            -- auto-install configured servers (with lspconfig)
-            -- automatic_installation = true, -- not the same as ensure_installed
-            automatic_enable = true, -- not the same as ensure_installed
+            -- servers are configured explicitly in lspconfig.lua
+            automatic_enable = false,
         })
 
         -- from here?: https://github.com/jose-elias-alvarez/null-ls.nvim/blob/main/doc/BUILTINS.md

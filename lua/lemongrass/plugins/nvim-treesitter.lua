@@ -26,6 +26,9 @@ return {
                 "vim",
                 "vimdoc",
                 "css",
+                "html",
+                "yaml",
+                "sql",
                 "tsx",
             }
 
