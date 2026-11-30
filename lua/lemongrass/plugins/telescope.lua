@@ -232,7 +232,7 @@ return {
         if is_win then
             print("is windows")
         else
-            print("is not windows")
+            -- print("is not windows")
             telescope.load_extension("fzf")
         end
         -- telescope.load_extension("neoclip")
