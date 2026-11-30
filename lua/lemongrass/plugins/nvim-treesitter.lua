@@ -1,68 +1,55 @@
-local current_os = vim.loop.os_uname().sysname
-local is_win = string.find(current_os, "Windows")
-
 return {
     {
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
         dependencies = {
-            "windwp/nvim-ts-autotag",
+            { "windwp/nvim-ts-autotag", opts = {} },
         },
         config = function()
-            -- import nvim-treesitter plugin
-            local treesitter = require("nvim-treesitter.configs")
+            local ts = require("nvim-treesitter")
+            ts.setup({})
 
-            -- configure treesitter
-            treesitter.setup({
-                -- A list of parser names, or "all"
-                ensure_installed = {
-                    "javascript",
-                    "typescript",
-                    "lua",
-                    "json",
-                    "toml",
-                    "markdown",
-                    "markdown_inline",
-                    "svelte",
-                    "vue",
-                    "bash",
-                    "vim",
-                    "css",
-                    "tsx",
-                },
-                -- https://www.lazyvim.org/plugins/treesitter
-                incremental_selection = {
-                    enable = true,
-                    keymaps = {
-                        init_selection = is_win and "@" or "<C-space>",
-                        node_incremental = is_win and "@" or "<C-space>",
-                        scope_incremental = "<nop>",
-                        node_decremental = "<bs>",
-                    },
-                },
+            local ensure_installed = {
+                "javascript",
+                "typescript",
+                "python",
+                "lua",
+                "json",
+                "toml",
+                "markdown",
+                "markdown_inline",
+                "svelte",
+                "vue",
+                "bash",
+                "vim",
+                "vimdoc",
+                "css",
+                "tsx",
+            }
 
-                indent = { enable = true },
+            if vim.fn.executable("tree-sitter") == 1 then
+                local installed = ts.get_installed()
+                local missing = vim.tbl_filter(function(lang)
+                    return not vim.tbl_contains(installed, lang)
+                end, ensure_installed)
+                if #missing > 0 then
+                    ts.install(missing)
+                end
+            end
 
-                autotag = { enable = true },
-
-                -- Install parsers synchronously (only applied to `ensure_installed`)
-                sync_install = false,
-
-                -- Automatically install missing parsers when entering buffer
-                -- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-                auto_install = true,
-
-                highlight = {
-                    -- `false` will disable the whole extension
-                    enable = true,
-                    disable = { "latex" },
-
-                    -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-                    -- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-                    -- Using this option may slow down your editor, and you may see some duplicate highlights.
-                    -- Instead of true it can also be a list of languages
-                    additional_vim_regex_highlighting = false,
-                },
+            local disabled_filetypes = { latex = true, tex = true }
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("lemongrass_treesitter", { clear = true }),
+                callback = function(args)
+                    if disabled_filetypes[args.match] then
+                        return
+                    end
+                    if pcall(vim.treesitter.start, args.buf) then
+                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    end
+                end,
             })
         end,
     },

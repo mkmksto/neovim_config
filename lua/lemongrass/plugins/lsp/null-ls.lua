@@ -1,6 +1,9 @@
 return {
-    "jose-elias-alvarez/null-ls.nvim", -- configure formatters & linters
+    "nvimtools/none-ls.nvim", -- maintained fork of null-ls.nvim
     event = { "BufReadPre", "BufNewFile" },
+    dependencies = {
+        "nvimtools/none-ls-extras.nvim",
+    },
     config = function()
         -- import null-ls plugin
         local null_ls = require("null-ls")
@@ -23,7 +26,7 @@ return {
                 --  to disable file types use
                 --  "formatting.prettier.with({disabled_filetypes: {}})" (see null-ls docs)
                 formatting.prettierd,
-                formatting.latexindent,
+                require("none-ls.formatting.latexindent"),
                 formatting.stylua,
                 formatting.black,
                 formatting.isort,
@@ -55,7 +58,7 @@ return {
                     end,
                 }),
 
-                diagnostics.eslint_d.with({ -- js/ts linter
+                require("none-ls.diagnostics.eslint_d").with({ -- js/ts linter
                     condition = function(utils)
                         return utils.root_has_file({ ".eslintrc.js", ".eslintrc.cjs" }) -- only enable if root has .eslintrc.js or .eslintrc.cjs
                     end,
@@ -63,7 +66,7 @@ return {
             },
             -- configure format on save
             on_attach = function(current_client, bufnr)
-                if current_client.supports_method("textDocument/formatting") then
+                if current_client:supports_method("textDocument/formatting") then
                     vim.api.nvim_clear_autocmds({ group = augroup, buffer = bufnr })
                     vim.api.nvim_create_autocmd("BufWritePre", {
                         group = augroup,
