@@ -4,12 +4,13 @@ return {
     dependencies = {
         "hrsh7th/cmp-nvim-lsp",
         -- { "antosha417/nvim-lsp-file-operations", config = true }, -- rename files through neotree and update affected imports
-        "jose-elias-alvarez/typescript.nvim",
+        -- "jose-elias-alvarez/typescript.nvim",
     },
     config = function()
         local lspconfig = require("lspconfig")
         local cmp_nvim_lsp = require("cmp_nvim_lsp")
-        local typescript = require("typescript")
+        -- local typescript = require("typescript")
+        -- local typescript = require("ts_ls")
 
         local keymap = vim.keymap
 
@@ -69,11 +70,12 @@ return {
             keymap.set("n", "<leader>o", "<cmd>LSoutlineToggle<CR>", opts) -- see outline on right hand side
 
             -- typescript specific keymaps (e.g. rename file and update imports)
-            if client.name == "tsserver" then
-                keymap.set("n", "<leader>rf", ":TypescriptRenameFile<CR>") -- rename file and update imports
-                keymap.set("n", "<leader>oi", ":TypescriptOrganizeImports<CR>") -- organize imports (not in youtube nvim video)
-                keymap.set("n", "<leader>ru", ":TypescriptRemoveUnused<CR>") -- remove unused variables (not in youtube nvim video)
-            end
+            -- if client.name == "tsserver" then
+            --     server_name = "ts_ls"
+            --     keymap.set("n", "<leader>rf", ":TypescriptRenameFile<CR>") -- rename file and update imports
+            --     keymap.set("n", "<leader>oi", ":TypescriptOrganizeImports<CR>") -- organize imports (not in youtube nvim video)
+            --     keymap.set("n", "<leader>ru", ":TypescriptRemoveUnused<CR>") -- remove unused variables (not in youtube nvim video)
+            -- end
         end
 
         -- used to enable autocompletion (assign to every lsp server config)
@@ -100,21 +102,14 @@ return {
         -- })
         --
         -- note: this is a plugin
-        typescript.setup({
-            disable_commands = false, -- prevent the plugin from creating Vim commands
-            debug = false, -- enable debug logging for commands
-            go_to_source_definition = {
-                fallback = true, -- fall back to standard LSP definition on failure
-            },
-            server = {
-                capabilities = capabilities,
-                on_attach = on_attach,
-                filetypes = {
-                    "typescriptreact",
-                    "javascriptreact",
-                    "typescript",
-                    "javascript",
-                },
+        lspconfig["ts_ls"].setup({
+            capabilities = capabilities,
+            on_attach = on_attach,
+            filetypes = {
+                "typescriptreact",
+                "javascriptreact",
+                "typescript",
+                "javascript",
             },
         })
 

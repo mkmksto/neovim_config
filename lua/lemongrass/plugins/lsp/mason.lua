@@ -1,8 +1,17 @@
 return {
-    "williamboman/mason.nvim",
+    -- "williamboman/mason.nvim",
+    "mason-org/mason-lspconfig.nvim",
+    opts = {},
+    -- dependencies = {
+    --     "mason-org/mason.nvim",
+    --     "williamboman/mason-lspconfig.nvim",
+    --     -- "jayp0521/mason-null-ls.nvim",
+    --     "jay-babu/mason-null-ls.nvim",
+    -- },
     dependencies = {
-        "williamboman/mason-lspconfig.nvim",
-        "jayp0521/mason-null-ls.nvim",
+        { "mason-org/mason.nvim", opts = {} },
+        "neovim/nvim-lspconfig",
+        "jay-babu/mason-null-ls.nvim",
     },
     config = function()
         local mason = require("mason")
@@ -23,7 +32,7 @@ return {
             -- list of servers for mason to install
             -- list of language servers: https://github.com/williamboman/mason-lspconfig.nvim
             ensure_installed = {
-                "tsserver",
+                "ts_ls",
                 "html",
                 "cssls",
                 "tailwindcss",
@@ -42,7 +51,8 @@ return {
                 "texlab",
             },
             -- auto-install configured servers (with lspconfig)
-            automatic_installation = true, -- not the same as ensure_installed
+            -- automatic_installation = true, -- not the same as ensure_installed
+            automatic_enable = true, -- not the same as ensure_installed
         })
 
         -- from here?: https://github.com/jose-elias-alvarez/null-ls.nvim/blob/main/doc/BUILTINS.md
