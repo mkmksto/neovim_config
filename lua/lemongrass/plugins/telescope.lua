@@ -19,7 +19,7 @@ end
 
 return {
     "nvim-telescope/telescope.nvim",
-    branch = "0.1.x",
+    branch = "master",
     dependencies = deps,
     config = function()
         local telescope = require("telescope")
